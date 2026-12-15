@@ -54,8 +54,17 @@
       html += `<a href="#${h.id}" class="sub">${h.textContent.trim()}</a>`;
     });
   }
+  html += "<div class=\"mh\">その他</div>";
+  html += `<a href="${new URL(SITE + "memesticker/?boot", location.href).href}" class="sub">起動演出をもう一度見る</a>`;
   menu.innerHTML = html;
   document.body.appendChild(menu);
+
+  // 左上のロゴ：今いるページなら、読み直さずに一番上へ戻る
+  const logo = document.querySelector(".site-header .logo");
+  if (logo) logo.addEventListener("click", (ev) => {
+    const to = new URL(logo.getAttribute("href"), location.href).pathname.replace(/index\.html$/, "");
+    if (to === location.pathname.replace(/index\.html$/, "")) { ev.preventDefault(); scrollTo({ top: 0, behavior: "smooth" }); }
+  });
 
   const set = (open) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); btn.classList.toggle("open", open); };
   btn.addEventListener("click", () => set(menu.hidden));

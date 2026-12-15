@@ -22,9 +22,9 @@
   <div class="tag">就職作品　HAL大阪 ゲーム4年制学科 前田陽輝</div>
   <h1>デスクトップを、<br><em>遊び場</em>に変える</h1>
   <div class="exp">自分の「好き」を持ち込む</div>
-  <p>ステッカーのように画面に出せて、キー1つで呼べて、遊びを後から増やせる、デスクトップに常駐する基盤。<br>このページも、その遊び場です。</p>
+  <p>ステッカーのように画面に出せて、キー1つで呼べて、遊びを後から増やせる、デスクトップに常駐する基盤。<br>入れなくても、このページの上でそのまま試せます。</p>
   <div class="cta">
-    <button class="key-hint" data-ms="launcher">ランチャーを開く</button>
+    <button class="key-hint" data-ms="launcher">ランチャーを開いて試す</button>
     <span class="keys only-mouse">または <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd></span>
     <span class="keys only-touch">右下の猫からも開けます</span>
   </div>
@@ -35,18 +35,20 @@
   <div class="cards">
     <a class="card" id="card-work" href="work.html"><b>作品</b><span>好きは人それぞれ。だから、遊ぶ人が足していける形に</span></a>
     <a class="card" id="card-tech" href="tech.html"><b>技術</b><span>技術は全部、閉じられないために選んだ</span></a>
-    <a class="card" id="card-author" href="../author/"><b>作った人</b><span>新しい面白さを、仕組みとしてプログラムに落とし込む</span></a>
+    <a class="card" id="card-author" href="../author/"><b>作った人</b><span>新しいアイデアを、仕組みとして実現する</span></a>
   </div>
 </div></section>
 
 <section class="sec read"><div class="wrap">
-  <div class="label">このページで遊べること</div>
-  <h2>ページの上に、<em>貼る・撃つ・書く</em></h2>
+  <div class="label">その場で試す</div>
+  <h2>入れずに、<em>このページで試せる</em></h2>
+  <p class="lead">本編のランチャーと、付いてくる遊びのうち3つを、同じ操作と動きで動かしています。このページをデスクトップに見立てて、触ってみてください。</p>
   <div class="three">
-    <div class="box"><b>ステッカー</b><p>好きな物を貼って、動かして、大きさと重なり順を変える。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></span></p></div>
-    <div class="box"><b>スナイパー</b><p>右クリックで覗いて、左クリックで撃つ。スマホは押したまま狙って、離すと撃つ。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd></span></p></div>
-    <div class="box"><b>メモ</b><p>ページのどこにでも付箋を貼って書ける。<br>ランチャーの「＋」から</p></div>
+    <div class="box"><span class="kind">ツール</span><b>ステッカー</b><p>好きな物を貼って、動かして、大きさと重なり順を変える。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></span></p></div>
+    <div class="box"><span class="kind">遊び</span><b>スナイパー</b><p>右クリックで覗いて、左クリックで撃つ。スマホは押したまま狙って、離すと撃つ。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd></span></p></div>
+    <div class="box"><span class="kind">ながらゲーム</span><b>シールド</b><p>盾を回して、コアを守る。外しても続く。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>J</kbd></span></p></div>
   </div>
+  <p class="note">ランチャーの「メモ」は、このサイトだけの物です。ページのどこにでも付箋を貼れます。</p>
   <div class="peel" id="peel">
     <b>ステッカーの下に、ひと言</b>
     <p>見つけてくれてありがとうございます。橙の ✥ が付いたステッカーは、こうして動かせます。ランチャーから「ステッカー」を開くと、自分でも貼れます。貼った物は、あなたのブラウザにだけ残ります。</p>
@@ -79,6 +81,7 @@ window.MS_DEFAULTS = {
       { el: "video", img: "negiuo", scale: 0.22, ax: "L", x: -14, y: 150 },
       { el: "card-work", img: "mk_exq", scale: 0.3, ax: "R", x: -8, y: -18 },
       { el: "card-tech", img: "broccoli", scale: 0.13, ax: "R", x: 10, y: 14 },
+      { el: "card-author", img: "wordshot", scale: 0.22, ax: "R", x: 4, y: 30 },
       { el: "peel", img: "cover_tall", scale: 0.6, fit: 1.02, interact: "drag", ax: "C", x: 0, y: -2 },
       { el: "peel", img: "mk_exq", scale: 0.36, interact: "drag", ax: "R", x: -10, y: -24 },
     ],
@@ -91,6 +94,7 @@ window.MS_DEFAULTS = {
 </script>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/boot.js"></script>
+<script src="../assets/js/shield.js"></script>
 <script src="../assets/js/play.js"></script>
 </body>
 </html>

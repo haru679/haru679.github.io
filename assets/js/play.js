@@ -6,6 +6,7 @@
 //  ・ランチャー（Ctrl+Alt+A／右下の猫）から遊びを起動・停止し、最初の状態に戻す
 //  ・ステッカー（Ctrl+Alt+D）：貼る・動かす・大きさ（0.01〜10）・重なり順（一覧の上が手前）
 //  ・スナイパー（Ctrl+Alt+K）：弾数・リロード・反動・弾痕の寿命は本物の値
+//  ・シールド（Ctrl+Alt+J）：shield.js の小さな窓で遊ぶミニゲーム
 //  ・メモ：ページのどこにでも付箋を貼る
 //  ・Ctrl+Alt+Q で全部隠す／出す
 //  貼った物とメモは、見た人のブラウザ（localStorage）にページごとに残る。外へは何も送らない
@@ -74,29 +75,50 @@
 
   const RUN_DEFAULT = { sticker: true, memo: true };
   const run = Object.assign({}, RUN_DEFAULT, load(KEY_RUN, {}));
-  let data = load(KEY_PAGE, null) || makeDefault();
-  // 以前の触り方（通常・無視）は「固定」として読む
-  for (const s of data.stickers) if (s.interact !== "drag") s.interact = "fixed";
-
+  // 最初の配置（作者が決めた物）と、見た人が足した物を分けて扱う。
+  // 最初の配置の物は def（決まった名前）を付け、保存しない。開くたびに、その画面の大きさの最初の配置から始める
+  // （動かしても次は元の所。サイトを直した時に前の配置が残らず、PCとスマホで行き来しても増えない）。
+  // 残すのは、見た人が足したステッカーとメモだけ
+  const DATA_VER = 3;
+  let data = mergeDefaults(load(KEY_PAGE, null));
   function makeDefault() {
     const d = window.MS_DEFAULTS || {};
     const narrow = innerWidth < NARROW;
+    const tag = narrow ? "n:" : "w:";
     const pick = (v) => (v && !Array.isArray(v) ? (narrow ? v.narrow : v.wide) : v) || [];
+    const count = {};
+    const defId = (name) => { count[name] = (count[name] || 0) + 1; return tag + name + ":" + count[name]; };
     let n = 1;
     return {
+      ver: DATA_VER,
       stickers: pick(d.stickers).map((s) => {
         const o = Object.assign({ id: "s" + n++, interact: "fixed" }, s);
+        o.def = s.def || defId(s.img);
         // fit：基準の箱の幅に対する割合で大きさを決める（機種ごとの幅の違いに合わせる）
         const box = o.fit && o.el && document.getElementById(o.el), c = CATALOG[o.img];
-        if (box && c) { o.scale = Math.min(10, Math.max(0.01, box.getBoundingClientRect().width * o.fit / c.w)); delete o.fit; }
+        if (box && c) { o.scale = Math.min(10, Math.max(0.01, box.getBoundingClientRect().width * o.fit / c.w)); }
+        delete o.fit;
         return o;
       }),
-      memos: pick(d.memos).map((m) => Object.assign({ id: "m" + n++ }, m)),
+      memos: pick(d.memos).map((m) => Object.assign({ id: "m" + n++, def: m.def || defId("memo") }, m)),
       next: 1000,
       changed: false,
     };
   }
-  function saveData() { data.changed = true; save(KEY_PAGE, data); renderLauncherState(); }
+  function mergeDefaults(saved) {
+    const fresh = makeDefault();
+    if (!saved || saved.ver !== DATA_VER) return fresh;   // 以前の形は、最初の配置からやり直す
+    const mine = (list) => (list || []).filter((o) => !o.def);
+    const stickers = fresh.stickers.concat(mine(saved.stickers));
+    const memos = fresh.memos.concat(mine(saved.memos));
+    return { ver: DATA_VER, stickers, memos, next: Math.max(saved.next || 1000, 1000), changed: stickers.length + memos.length > fresh.stickers.length + fresh.memos.length };
+  }
+  // 保存するのは見た人が足した物だけ
+  function saveData() {
+    data.changed = data.stickers.some((o) => !o.def) || data.memos.some((o) => !o.def);
+    save(KEY_PAGE, { ver: DATA_VER, stickers: data.stickers.filter((o) => !o.def), memos: data.memos.filter((o) => !o.def), next: data.next });
+    renderLauncherState();
+  }
   const newId = (p) => p + (data.next++);
 
   // --- 位置：基準（左・中央・右）からのずれで持つ。本物の Placement と同じ約束 ---
@@ -279,7 +301,9 @@
         const body = el("div", "body"); body.contentEditable = "true"; body.spellcheck = false; body.textContent = m.text || "";
         let t = 0;
         body.addEventListener("input", () => { m.text = body.innerText; clearTimeout(t); t = setTimeout(saveData, 300); });
-        x.addEventListener("click", () => { data.memos = data.memos.filter((q) => q.id !== m.id); saveData(); renderMemos(); });
+        x.addEventListener("click", () => {
+          data.memos = data.memos.filter((q) => q.id !== m.id); saveData(); renderMemos();
+        });
         bar.addEventListener("pointerdown", (ev) => memoDown(ev, m, e));
         e.append(bar, body); layer.appendChild(e); memoEls.set(m.id, e);
       }
@@ -296,8 +320,7 @@
     const move = (q) => { e.style.left = q.clientX - dx + scrollX + "px"; e.style.top = q.clientY - dy + scrollY + "px"; };
     const up = () => {
       removeEventListener("pointermove", move); removeEventListener("pointerup", up);
-      setFromAbs(m, parseFloat(e.style.left), parseFloat(e.style.top), MEMO_W);
-      data.memos = data.memos.filter((q) => q !== m).concat(m); // 最後に触った物を手前に
+      setFromAbs(m, parseFloat(e.style.left), parseFloat(e.style.top), MEMO_W);       data.memos = data.memos.filter((q) => q !== m).concat(m); // 最後に触った物を手前に
       saveData(); renderMemos();
     };
     addEventListener("pointermove", move); addEventListener("pointerup", up);
@@ -536,6 +559,11 @@
       : [["起動", () => { setRun("sticker", true); togglePanel(true); }]]));
     lBody.appendChild(row("ic_sniper.png", "スナイパー", "Ctrl+Alt+K", sn.on, sn.on
       ? [["停止", sniperStop]] : [["起動", () => { sniperStart(); if (isTouch) toggleLauncher(false); }]]));
+    if (window.MSShield) {
+      const on = MSShield.isOpen();
+      lBody.appendChild(row("ic_shield.png", "シールド", "Ctrl+Alt+J", on, on
+        ? [["停止", () => MSShield.close()]] : [["起動", () => { MSShield.open(); if (isTouch) toggleLauncher(false); }]]));
+    }
     lBody.appendChild(row(el("span", "memoic", "✎"), "メモ", "", run.memo, run.memo
       ? [["＋", addMemo], ["停止", () => setRun("memo", false)]] : [["起動", () => setRun("memo", true)]]));
     renderLauncherState();
@@ -708,6 +736,7 @@
     if (editing && selected && !typing && (ev.key === "Delete" || ev.key === "Backspace")) { ev.preventDefault(); removeSticker(selected); return; }
     if (!(ev.ctrlKey && ev.altKey) || ev.shiftKey || ev.metaKey) return;
     const act = { KeyA: () => toggleLauncher(), KeyD: () => togglePanel(), KeyK: () => (sn.on ? sniperStop() : sniperStart()),
+      KeyJ: () => window.MSShield && MSShield.toggle(),
       KeyQ: () => setHidden(!hiddenAll) }[ev.code];
     if (act) { ev.preventDefault(); act(); }
   });
@@ -726,8 +755,8 @@
     try {
       if (sessionStorage.getItem(KEY_HINT)) return;
       sessionStorage.setItem(KEY_HINT, "1");
-      toast = el("div", "ms-ui", isTouch ? "右下の猫から、このページで遊べます"
-        : "<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> で、このページで遊べます");
+      toast = el("div", "ms-ui", isTouch ? "右下の猫から、MemeStickerを試せます"
+        : "<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> で、MemeStickerを試せます");
       toast.id = "ms-toast"; document.body.appendChild(toast);
       setTimeout(hideToast, 7000);
     } catch (e) { /* 出さないだけ */ }
@@ -736,5 +765,6 @@
   if (document.body.classList.contains("booting")) addEventListener("ms-boot-end", showToast, { once: true });
   else showToast();
 
+  addEventListener("ms-shield-change", () => renderLauncher());
   fitLayer(); renderAll(); renderLauncher();
 })();

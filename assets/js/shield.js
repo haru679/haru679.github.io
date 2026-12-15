@@ -3,7 +3,7 @@
 //
 //  真ん中のコアを、上下左右から飛んでくる弾から盾で守る。
 //  値・難しさの上がり方・フェイント・演出は、本編の ShieldGuard.cpp と同じ。
-//    ・矢印キーか WASD で盾を回す。スマホは、コアから見て押した向きへ回す
+//    ・矢印キーか WASD で盾を回す。スマホは、場の下のスティック（押した所が中心）か、場を押した向きへ回す
 //    ・外しても止まらず、連続（コンボ）が0に戻るだけ
 //    ・一番長かった連続は、このブラウザに残す（本編は鍵つきのファイル）
 //  窓の外を触ると止まり、窓を押すと続きから。Esc か × で閉じる。Ctrl+Alt+J で開く／閉じる
@@ -26,9 +26,11 @@
   const SWITCH_AT = 122, SWITCH_WARN = 0.18, SWITCH_SLIDE = 0.12;
   const STUTTER_AT = 92, STUTTER_SLOW = 0.55, STUTTER_FAST = 1.55, GHOST_FAR = 118, GHOST_NEAR = 78;
   // 演出の長さ（秒）
-  const SWIPE = 22;        // 押してから、これだけ指が動いたら、はじいた向きとして扱う（px）
-  const SWIPE_NEXT = 40;   // 一度回した後に続けてはじく時は、もっと大きく動かした時だけ（指のぶれで回らないように）
-  const SWIPE_RATIO = 1.4; // 縦と横の動きの差がこれより小さい（斜め）時は、向きを決めない
+  // スマホ：場の下にスティックの帯を足す（指で場が隠れないように）。押した所がスティックの中心になる
+  const PAD = isTouch ? 150 : 0, TH = H + PAD;
+  const STICK_R = 54;      // スティックの土台の半径
+  const STICK_DEAD = 14;   // 中心からこれだけ離れたら向きを決める（小さいほど敏感）
+  const STICK_HOLD = 12;   // 今の向きから隣の向きへ移るには、境目（斜め45度）をこの角度だけ越える（ぶれで行き来しないように）
   const FLASH = 0.09, MISS = 0.45, BANNER = 1.1, BUMP = 0.10, NOTES = 10;
 
   const UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3;
@@ -188,7 +190,7 @@
     box = document.createElement("div"); box.className = "ms-ui ms-shield";
     cv = document.createElement("canvas");
     const dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+    cv.width = W * dpr; cv.height = TH * dpr; cv.style.width = W + "px"; cv.style.height = TH + "px";
     box.appendChild(cv); document.body.appendChild(box);
     g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     box.addEventListener("pointerdown", onPointer);
@@ -231,29 +233,42 @@
     const wasActive = active;
     setActive(true);
     if (!st.started) { start(); return; }
-    // 指（とマウス）：
-    //   はじく・滑らせる … 前に向きを決めた所からの動きの向きへ回す（指でコアが隠れても、窓のどこでも操作できる）
-    //   押して離すだけ   … コアから見て押した向きへ回す
-    if (wasActive || isTouch) {
-      const id = ev.pointerId;
-      let ax = x, ay = y, swiped = false;
-      const local = (q) => { const rr = cv.getBoundingClientRect(); return [q.clientX - rr.left, q.clientY - rr.top]; };
-      const mv = (q) => {
-        if (q.pointerId !== id || !box) return;
-        const [mx, my] = local(q), dx = mx - ax, dy = my - ay, need = swiped ? SWIPE_NEXT : SWIPE;
-        if (dx * dx + dy * dy < need * need) return;
-        const adx = Math.abs(dx), ady = Math.abs(dy);
-        if (Math.max(adx, ady) < Math.min(adx, ady) * SWIPE_RATIO) return;
-        if (st && st.started && !st.paused) turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
-        ax = mx; ay = my; swiped = true;   // 次の向きは、ここからの動きで決める
-      };
-      const up = (q) => {
-        if (q.pointerId !== id) return;
-        removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
-        if (!swiped && q.type === "pointerup") aimAt(x, y);
-      };
-      addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
-    }
+    // スティックの帯：押した所を中心にして、指のある向きへ盾を回す
+    if (y >= H) { stickDown(ev, x, y); return; }
+    // 場を押した時：コアから見て押した向きへ回す
+    if (wasActive || isTouch) aimAt(x, y);
+  }
+
+  let stick = null;   // { id, cx, cy, x, y }
+  function stickDown(ev, x, y) {
+    const cx = Math.min(Math.max(x, STICK_R + 8), W - STICK_R - 8), cy = Math.min(Math.max(y, H + STICK_R + 8), TH - STICK_R - 8);
+    stick = { id: ev.pointerId, cx, cy, x, y };
+    const local = (q) => { const rr = cv.getBoundingClientRect(); return [q.clientX - rr.left, q.clientY - rr.top]; };
+    const mv = (q) => {
+      if (!stick || q.pointerId !== stick.id) return;
+      [stick.x, stick.y] = local(q);
+      stickAim();
+    };
+    const up = (q) => {
+      if (!stick || q.pointerId !== stick.id) return;
+      stick = null;
+      removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+    };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  }
+  // スティックの向き。今の向きに近い間はそのまま（斜めのぶれで上下と左右を行き来しない）
+  function stickAim() {
+    if (!st || st.paused || !st.started || !stick) return;
+    const dx = stick.x - stick.cx, dy = stick.y - stick.cy;
+    if (dx * dx + dy * dy < STICK_DEAD * STICK_DEAD) return;
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;               // 右=0, 下=90, 左=180, 上=-90
+    const axis = [-90, 0, 90, 180];                               // UP, RIGHT, DOWN, LEFT
+    const off = (d) => { let v = Math.abs(ang - axis[d]) % 360; return v > 180 ? 360 - v : v; };
+    let best = 0;
+    for (let d = 1; d < 4; d++) if (off(d) < off(best)) best = d;
+    if (best === st.shield) return;
+    if (off(st.shield) < 45 + STICK_HOLD && off(best) > 45 - STICK_HOLD) return;
+    turn(best);
   }
   // コアから見た向き。コアのすぐ近くは向きが決まらないので動かさない
   function aimAt(x, y) {
@@ -310,8 +325,35 @@
   }
   const hidden = (b) => b.kind === GHOST && b.dist < GHOST_FAR && b.dist > GHOST_NEAR;
 
+  // スティックの帯（スマホだけ）
+  function drawPad() {
+    fill(0, H, W, TH, [0.08, 0.09, 0.11], 0.97);
+    fill(0, H, W, H + 1, DIM, 0.25);
+    const cx = stick ? stick.cx : W / 2, cy = stick ? stick.cy : H + PAD / 2;
+    g.strokeStyle = rgba(DIM, 0.45); g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, STICK_R, 0, Math.PI * 2); g.stroke();
+    // 4つの向きの印。今の盾の向きは光らせる
+    for (let d = 0; d < 4; d++) {
+      const px = cx + DX[d] * (STICK_R - 14), py = cy + DY[d] * (STICK_R - 14), on = st && st.shield === d;
+      g.fillStyle = rgba(on ? ACCENT : DIM, on ? 1 : 0.5);
+      g.beginPath();
+      g.moveTo(px + DX[d] * 7, py + DY[d] * 7);
+      g.lineTo(px - DX[d] * 3 + DY[d] * 7, py - DY[d] * 3 + DX[d] * 7);
+      g.lineTo(px - DX[d] * 3 - DY[d] * 7, py - DY[d] * 3 - DX[d] * 7);
+      g.fill();
+    }
+    let kx = cx, ky = cy;
+    if (stick) {
+      const dx = stick.x - cx, dy = stick.y - cy, len = Math.hypot(dx, dy), k = len > STICK_R ? STICK_R / len : 1;
+      kx = cx + dx * k; ky = cy + dy * k;
+    }
+    disc(kx, ky, 22, ACCENT, stick ? 0.85 : 0.35);
+    if (!stick) { font(12); text("ここに指を置いて、回したい向きへ", W / 2, TH - 22, DIM, 0.8, "center"); }
+  }
+
   function draw() {
-    g.clearRect(0, 0, W, H);
+    g.clearRect(0, 0, W, TH);
+    if (PAD) drawPad();
     let ox = 0, oy = 0;
     if (st.shake > 0) { ox = (rand() - 0.5) * 2 * st.shake | 0; oy = (rand() - 0.5) * 2 * st.shake | 0; }
     fill(0, 0, W, H, [0.06, 0.07, 0.09], 0.94);
@@ -381,7 +423,7 @@
       font(26, true); text("シールド", W / 2, CY - 100, INK, 1, "center");
       font(14);
       const lines = isTouch
-        ? [["はじいた向き・押した向きへ盾が回る", ACCENT], ["外しても続く。連続を伸ばそう", DIM], ["押して始める", INK]]
+        ? [["下のスティックで盾を回す", ACCENT], ["外しても続く。連続を伸ばそう", DIM], ["押して始める", INK]]
         : [["↑ ↓ ← →  か  W A S D", ACCENT], ["盾を向けて、コアを守る", DIM], ["外しても続く。連続を伸ばそう", DIM], ["Space で始める", INK]];
       lines.forEach(([s, c], i) => text(s, W / 2, CY + 30 + i * 22 + (i === lines.length - 1 ? 8 : 0), c, 1, "center"));
     } else if (st.paused) {

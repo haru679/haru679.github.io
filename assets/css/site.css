@@ -76,7 +76,7 @@ html { scroll-padding-top: 80px; }
 .hero p { font-size: 18px; color: var(--sub); max-width: 640px; margin: 0 0 26px; }
 .page-hero { padding: 48px 0 24px; }
 .page-hero .tag, .label { display: inline-flex; align-items: center; gap: 8px; color: var(--orange); font-size: 16px; font-weight: 700; letter-spacing: .06em; }
-.page-hero .tag::before, .label::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+.page-hero .tag::before, .label::before { content: ""; width: 4px; height: 1.1em; border-radius: 2px; background: currentColor; }
 .page-hero h1, .hero h1, .sec h2, .feature h2 { word-break: keep-all; overflow-wrap: anywhere; }
 .page-hero h1 { font-size: 44px; line-height: 1.3; margin: 8px 0 12px; }
 .page-hero p { color: var(--sub); margin: 0; max-width: 720px; }

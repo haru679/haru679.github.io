@@ -27,8 +27,27 @@
   const STUTTER_AT = 92, STUTTER_SLOW = 0.55, STUTTER_FAST = 1.55, GHOST_FAR = 118, GHOST_NEAR = 78;
   // 演出の長さ（秒）
   // スマホ：場の下にスティックの帯を足す（指で場が隠れないように）。押した所がスティックの中心になる
-  const PAD = isTouch ? 150 : 0, TH = H + PAD;
-  const STICK_R = 54;      // スティックの土台の半径
+  let PAD = 0, TH = H;   // 帯の高さは、大きさに合わせて layoutPad で決める
+  // 帯の左上の o・O で大きさ（小・中・大）を1段ずつ変え、右上で「タップ」（十字キー）と「スワイプ」（スティック）を選ぶ。
+  // 選んだ物はこのブラウザに残す
+  const KEY_PAD = "memesticker.site.v1:shield.pad";
+  const SIZES = [40, 54, 66];
+  const padPref = (() => { try { return Object.assign({ size: 1, mode: "stick" }, JSON.parse(localStorage.getItem(KEY_PAD) || "{}")); } catch (e) { return { size: 1, mode: "stick" }; } })();
+  const savePad = () => { try { localStorage.setItem(KEY_PAD, JSON.stringify(padPref)); } catch (e) { /* 残せないだけ */ } };
+  let STICK_R = SIZES[padPref.size] || 54;   // スティックの土台の半径（十字キーは、ボタンの間隔に使う）
+  const BTN_SMALL = { l: 8, t: H + 8, r: 40, b: H + 34 }, BTN_BIG = { l: 44, t: H + 8, r: 76, b: H + 34 };
+  const BTN_TAP = { l: W - 132, t: H + 8, r: W - 70, b: H + 34 }, BTN_SWIPE = { l: W - 70, t: H + 8, r: W - 8, b: H + 34 };
+  // 大きさに合わせて帯の高さを決め、窓を伸び縮みさせる（大でも切れず、小なら窓が短くなる）
+  function layoutPad() {
+    if (!isTouch) { PAD = 0; TH = H; return; }
+    const b = Math.round(STICK_R * 0.78), reach = Math.max(STICK_R, b + 4 + b / 2);
+    PAD = 34 + Math.ceil(reach * 2) + 16; TH = H + PAD;
+    if (cv && g) {
+      cv.height = TH * dpr; cv.style.height = TH + "px";
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  const inBtn = (r, x, y) => x >= r.l && x <= r.r && y >= r.t && y <= r.b;
   const STICK_DEAD = 14;   // 中心からこれだけ離れたら向きを決める（小さいほど敏感）
   const STICK_HOLD = 12;   // 今の向きから隣の向きへ移るには、境目（斜め45度）をこの角度だけ越える（ぶれで行き来しないように）
   const FLASH = 0.09, MISS = 0.45, BANNER = 1.1, BUMP = 0.10, NOTES = 10;
@@ -181,7 +200,7 @@
   }
 
   // ---- 窓 ----
-  let box = null, cv = null, g = null, raf = 0, last = 0, active = false;
+  let box = null, cv = null, g = null, raf = 0, last = 0, active = false, dpr = 1;
   const keys = new Set();
   function open() {
     if (box) { setActive(true); return; }
@@ -189,7 +208,8 @@
     st = fresh();
     box = document.createElement("div"); box.className = "ms-ui ms-shield";
     cv = document.createElement("canvas");
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    dpr = Math.min(2, devicePixelRatio || 1);
+    layoutPad();
     cv.width = W * dpr; cv.height = TH * dpr; cv.style.width = W + "px"; cv.style.height = TH + "px";
     box.appendChild(cv); document.body.appendChild(box);
     g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -234,14 +254,31 @@
     setActive(true);
     if (!st.started) { start(); return; }
     // スティックの帯：押した所を中心にして、指のある向きへ盾を回す
-    if (y >= H) { stickDown(ev, x, y); return; }
+    if (y >= H) {
+      const size = (v) => { padPref.size = Math.max(0, Math.min(SIZES.length - 1, padPref.size + v)); STICK_R = SIZES[padPref.size]; savePad(); layoutPad(); };
+      if (inBtn(BTN_SMALL, x, y)) { size(-1); return; }
+      if (inBtn(BTN_BIG, x, y)) { size(1); return; }
+      if (inBtn(BTN_TAP, x, y)) { padPref.mode = "dpad"; savePad(); return; }
+      if (inBtn(BTN_SWIPE, x, y)) { padPref.mode = "stick"; savePad(); return; }
+      if (padPref.mode === "dpad") { dpadDown(x, y); return; }
+      stickDown(ev, x, y); return;
+    }
     // 場を押した時：コアから見て押した向きへ回す
     if (wasActive || isTouch) aimAt(x, y);
   }
 
+  // 十字キー：帯の真ん中に4つのボタン。押したボタンの向きへ回す（ボタンの外側を押しても、近い向きにする）
+  const dpadCenter = () => [W / 2, H + 34 + (PAD - 34) / 2];
+  function dpadDown(x, y) {
+    if (!st || st.paused || !st.started) return;
+    const [cx, cy] = dpadCenter(), dx = x - cx, dy = y - cy;
+    if (dx * dx + dy * dy < 10 * 10) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP));
+  }
+
   let stick = null;   // { id, cx, cy, x, y }
   function stickDown(ev, x, y) {
-    const cx = Math.min(Math.max(x, STICK_R + 8), W - STICK_R - 8), cy = Math.min(Math.max(y, H + STICK_R + 8), TH - STICK_R - 8);
+    const cx = Math.min(Math.max(x, STICK_R + 8), W - STICK_R - 8), cy = Math.min(Math.max(y, H + 34 + STICK_R + 4), TH - STICK_R - 6);
     stick = { id: ev.pointerId, cx, cy, x, y };
     const local = (q) => { const rr = cv.getBoundingClientRect(); return [q.clientX - rr.left, q.clientY - rr.top]; };
     const mv = (q) => {
@@ -329,26 +366,59 @@
   function drawPad() {
     fill(0, H, W, TH, [0.08, 0.09, 0.11], 0.97);
     fill(0, H, W, H + 1, DIM, 0.25);
-    const cx = stick ? stick.cx : W / 2, cy = stick ? stick.cy : H + PAD / 2;
+    // 左上：大きさ　右上：操作の切り替え
+    // 小さなボタン。on は選んでいる物（青）、off は押せない物（薄く）
+    const chip = (r, on, off) => {
+      if (on) fill(r.l, r.t, r.r, r.b, ACCENT, 0.25);
+      g.strokeStyle = rgba(on ? ACCENT : DIM, off ? 0.25 : 0.7); g.lineWidth = 1;
+      g.strokeRect(r.l + 0.5, r.t + 0.5, r.r - r.l - 1, r.b - r.t - 1);
+      return off ? 0.3 : 1;
+    };
+    // 大きさ：小さい丸 o と大きい丸 O
+    const ring = (r, rad, a) => {
+      g.strokeStyle = rgba(INK, 0.85 * a); g.lineWidth = 1.6;
+      g.beginPath(); g.arc((r.l + r.r) / 2, (r.t + r.b) / 2, rad, 0, Math.PI * 2); g.stroke();
+    };
+    ring(BTN_SMALL, 4, chip(BTN_SMALL, false, padPref.size === 0));
+    ring(BTN_BIG, 8, chip(BTN_BIG, false, padPref.size === SIZES.length - 1));
+    font(12);
+    chip(BTN_TAP, padPref.mode === "dpad", false); text("タップ", (BTN_TAP.l + BTN_TAP.r) / 2, BTN_TAP.t + 6, INK, 0.9, "center");
+    chip(BTN_SWIPE, padPref.mode === "stick", false); text("スワイプ", (BTN_SWIPE.l + BTN_SWIPE.r) / 2, BTN_SWIPE.t + 6, INK, 0.9, "center");
+    if (padPref.mode === "dpad") { drawDpad(); return; }
+
+    const cx = stick ? stick.cx : W / 2, cy = stick ? stick.cy : H + 34 + (PAD - 34) / 2;
     g.strokeStyle = rgba(DIM, 0.45); g.lineWidth = 2;
     g.beginPath(); g.arc(cx, cy, STICK_R, 0, Math.PI * 2); g.stroke();
-    // 4つの向きの印。今の盾の向きは光らせる
-    for (let d = 0; d < 4; d++) {
-      const px = cx + DX[d] * (STICK_R - 14), py = cy + DY[d] * (STICK_R - 14), on = st && st.shield === d;
-      g.fillStyle = rgba(on ? ACCENT : DIM, on ? 1 : 0.5);
-      g.beginPath();
-      g.moveTo(px + DX[d] * 7, py + DY[d] * 7);
-      g.lineTo(px - DX[d] * 3 + DY[d] * 7, py - DY[d] * 3 + DX[d] * 7);
-      g.lineTo(px - DX[d] * 3 - DY[d] * 7, py - DY[d] * 3 - DX[d] * 7);
-      g.fill();
-    }
+    for (let d = 0; d < 4; d++) arrow(cx + DX[d] * (STICK_R - 14), cy + DY[d] * (STICK_R - 14), d, st && st.shield === d, 7);
     let kx = cx, ky = cy;
     if (stick) {
       const dx = stick.x - cx, dy = stick.y - cy, len = Math.hypot(dx, dy), k = len > STICK_R ? STICK_R / len : 1;
       kx = cx + dx * k; ky = cy + dy * k;
     }
-    disc(kx, ky, 22, ACCENT, stick ? 0.85 : 0.35);
-    if (!stick) { font(12); text("ここに指を置いて、回したい向きへ", W / 2, TH - 22, DIM, 0.8, "center"); }
+    disc(kx, ky, STICK_R * 0.4, ACCENT, stick ? 0.85 : 0.35);
+    if (!stick) { font(12); text("指を置いて回す", W / 2, H + 14, DIM, 0.8, "center"); }
+  }
+  // 向きの三角
+  function arrow(px, py, d, on, s) {
+    g.fillStyle = rgba(on ? ACCENT : DIM, on ? 1 : 0.5);
+    g.beginPath();
+    g.moveTo(px + DX[d] * s, py + DY[d] * s);
+    g.lineTo(px - DX[d] * s * 0.45 + DY[d] * s, py - DY[d] * s * 0.45 + DX[d] * s);
+    g.lineTo(px - DX[d] * s * 0.45 - DY[d] * s, py - DY[d] * s * 0.45 - DX[d] * s);
+    g.fill();
+  }
+  // 十字キー。ボタンの大きさは「大きさ」に合わせる
+  function drawDpad() {
+    const [cx, cy] = dpadCenter(), b = Math.round(STICK_R * 0.78), gap = b + 4;
+    for (let d = 0; d < 4; d++) {
+      const x = cx + DX[d] * gap, y = cy + DY[d] * gap, on = st && st.shield === d;
+      g.fillStyle = rgba(on ? ACCENT : DIM, on ? 0.35 : 0.18);
+      g.fillRect(x - b / 2, y - b / 2, b, b);
+      g.strokeStyle = rgba(on ? ACCENT : DIM, 0.7); g.lineWidth = 1.5;
+      g.strokeRect(x - b / 2 + 0.5, y - b / 2 + 0.5, b - 1, b - 1);
+      arrow(x, y, d, on, b * 0.2);
+    }
+    fill(cx - b / 2, cy - b / 2, cx + b / 2, cy + b / 2, DIM, 0.12);
   }
 
   function draw() {

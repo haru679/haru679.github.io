@@ -114,3 +114,8 @@
 #ms-boot-hint { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 201; pointer-events: none;
   color: rgba(255, 255, 255, .85); font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); transition: opacity .3s; }
 #ms-boot-hint.out { opacity: 0; }
+
+/* シールドの窓 */
+.ms-shield { left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 85; border-radius: 8px; overflow: hidden;
+  border: 1px solid #3a3f47; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); touch-action: none; user-select: none; }
+.ms-shield canvas { display: block; }

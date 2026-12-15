@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>作品 ― MemeSticker</title>
 <meta name="description" content="MemeStickerは、デスクトップに常駐する遊びの基盤。遊びはプラグインとして誰でも足せる。">
-<link rel="icon" href="../assets/img/st_cat.png">
+<link rel="icon" href="../assets/img/favicon.ico">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/play.css">
 </head>
@@ -28,10 +28,10 @@
     <tr><th>与えたい体験</th><td>自分の「好き」を持ち込む</td></tr>
     <tr><th>ジャンル</th><td>デスクトップ常駐型プラットフォーム</td></tr>
     <tr><th>使用技術</th><td>C++20 / Win32 / DirectX 11 / DirectComposition</td></tr>
-    <tr><th>規模</th><td>自作のプラグイン6本＋他の人が作った3本</td></tr>
+    <tr><th>規模</th><td>自作のプラグイン7本</td></tr>
     <tr><th>制作</th><td>1人・2026年7月中旬〜制作中</td></tr>
   </table>
-  <div class="video" style="margin-top:32px" data-youtube="">プレイ動画は準備中</div>
+  <div class="video" id="video" style="margin-top:32px" data-youtube="">プレイ動画は準備中</div>
 </div></section>
 
 <section class="sec read"><div class="wrap">
@@ -69,8 +69,8 @@
         <img src="../assets/img/sc_shield.jpg" alt="シールドの画面">
         <div class="t"><span class="k">ながらゲーム</span><b>シールド</b><p>待ち時間に、ぱっと遊ぶ。</p></div>
       </div>
-      <div class="play"><div class="t"><span class="k">ツール</span><b>ステッカー</b><p>画面を、好きな物で飾る。このサイトでも <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd> で貼れます。</p></div></div>
-      <div class="play"><div class="t"><span class="k">遊び</span><b>スナイパー</b><p>思い立ったら、画面を撃つ。このサイトでも <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> で撃てます。</p></div></div>
+      <div class="play"><div class="t"><span class="k">ツール</span><b>ステッカー</b><p>画面を、好きな物で飾る。このサイトでも貼れます。</p></div></div>
+      <div class="play"><div class="t"><span class="k">遊び</span><b>スナイパー</b><p>思い立ったら、画面を撃つ。このサイトでも撃てます。</p></div></div>
     </div>
   </div>
   <div class="play" style="margin-top:18px"><div class="t">
@@ -109,8 +109,11 @@
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <span>MemeSticker　前田陽輝（HAL大阪 ゲーム4年制学科）</span>
-  <span>このサイトの実装には生成AI(Claude)を使用。構成・文・遊びの設計・素材は前田陽輝<br>効果音：効果音ラボ</span>
+  <span>© 2026 前田陽輝</span>
+  <details><summary>クレジット</summary>
+    <p>サイトの作成に生成AI（Claude）を利用しています。</p>
+    <p>効果音：効果音ラボ</p>
+  </details>
 </div></footer>
 
 <script>
@@ -120,10 +123,13 @@ window.MS_DEFAULTS = {
       { img: "negiuo", scale: 0.34, ax: "C", x: 420, y: 120 },
       { img: "cat", scale: 0.3, ax: "C", x: -620, y: 760 },
     ],
-    narrow: [{ img: "negiuo", scale: 0.22, ax: "R", x: 6, y: 80 }],
+    narrow: [
+      { el: "video", img: "negiuo", scale: 0.22, ax: "R", x: -12, y: -26 },
+    ],
   },
 };
 </script>
+<script src="../assets/js/site.js"></script>
 <script src="../assets/js/play.js"></script>
 </body>
 </html>

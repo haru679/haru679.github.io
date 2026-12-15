@@ -7,7 +7,7 @@
 <meta name="description" content="Windowsに常駐し、ステッカーのように画面に出せて、キー1つで呼べて、遊びを後から増やせる基盤。前田陽輝の就職作品。">
 <meta property="og:title" content="MemeSticker ― デスクトップを、遊び場に変える">
 <meta property="og:description" content="自分の「好き」を持ち込む。デスクトップに常駐する、遊びの基盤。">
-<link rel="icon" href="../assets/img/st_cat.png">
+<link rel="icon" href="../assets/img/favicon.ico">
 <link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/play.css">
 </head>
@@ -23,34 +23,43 @@
   <h1>デスクトップを、<br><em>遊び場</em>に変える</h1>
   <div class="exp">自分の「好き」を持ち込む</div>
   <p>ステッカーのように画面に出せて、キー1つで呼べて、遊びを後から増やせる、デスクトップに常駐する基盤。<br>このページも、その遊び場です。</p>
-  <button class="key-hint only-mouse" data-ms="launcher"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd> でランチャーを開く（本物と同じキー）</button>
-  <button class="key-hint only-touch" data-ms="launcher">右下の猫から、ランチャーを開く</button>
+  <div class="cta">
+    <button class="key-hint" data-ms="launcher">ランチャーを開く</button>
+    <span class="keys only-mouse">または <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>A</kbd></span>
+    <span class="keys only-touch">右下の猫からも開けます</span>
+  </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="video" data-youtube="">動画（1分）は準備中</div>
+  <div class="video" id="video" data-youtube="">動画（1分）は準備中</div>
   <div class="cards">
-    <a class="card" href="work.html"><b>作品</b><span>好きは人それぞれ。だから、遊ぶ人が足していける形に</span></a>
-    <a class="card" href="tech.html"><b>技術</b><span>技術は全部、閉じられないために選んだ</span></a>
-    <a class="card" href="../author/"><b>作った人</b><span>新しい面白さを、仕組みとしてプログラムに落とし込む</span></a>
+    <a class="card" id="card-work" href="work.html"><b>作品</b><span>好きは人それぞれ。だから、遊ぶ人が足していける形に</span></a>
+    <a class="card" id="card-tech" href="tech.html"><b>技術</b><span>技術は全部、閉じられないために選んだ</span></a>
+    <a class="card" id="card-author" href="../author/"><b>作った人</b><span>新しい面白さを、仕組みとしてプログラムに落とし込む</span></a>
   </div>
 </div></section>
 
 <section class="sec read"><div class="wrap">
   <div class="label">このページで遊べること</div>
-  <h2>本物と同じキーで、ページの上に<em>貼る・撃つ・書く</em></h2>
+  <h2>ページの上に、<em>貼る・撃つ・書く</em></h2>
   <div class="three">
-    <div class="box"><b>ステッカー</b><p>好きな物を貼って、動かして、大きさを変える。倍率（0.01〜10）と触り方の3種類は本物と同じ。<br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></p></div>
-    <div class="box"><b>スナイパー</b><p>右クリックで覗いて、左クリックで撃つ。弾数・リロード・反動・弾痕の消え方は本物の値。<br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd></p></div>
-    <div class="box"><b>メモ</b><p>ページのどこにでも付箋を貼って書ける。このサイトだけの遊び。<br>ランチャーから</p></div>
+    <div class="box"><b>ステッカー</b><p>好きな物を貼って、動かして、大きさと重なり順を変える。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></span></p></div>
+    <div class="box"><b>スナイパー</b><p>右クリックで覗いて、左クリックで撃つ。スマホは押したまま狙って、離すと撃つ。<span class="only-mouse"><br><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd></span></p></div>
+    <div class="box"><b>メモ</b><p>ページのどこにでも付箋を貼って書ける。<br>ランチャーの「＋」から</p></div>
   </div>
-  <p style="margin-top:20px;font-size:14px">貼った物とメモは、あなたのブラウザにだけ残ります。<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> で全部隠す／出す。</p>
+  <div class="peel" id="peel">
+    <b>ステッカーの下に、ひと言</b>
+    <p>見つけてくれてありがとうございます。橙の ✥ が付いたステッカーは、こうして動かせます。ランチャーから「ステッカー」を開くと、自分でも貼れます。貼った物は、あなたのブラウザにだけ残ります。</p>
+  </div>
 </div></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <span>MemeSticker　前田陽輝（HAL大阪 ゲーム4年制学科）</span>
-  <span>このサイトの実装には生成AI(Claude)を使用。構成・文・遊びの設計・素材は前田陽輝<br>効果音：効果音ラボ</span>
+  <span>© 2026 前田陽輝</span>
+  <details><summary>クレジット</summary>
+    <p>サイトの作成に生成AI（Claude）を利用しています。</p>
+    <p>効果音：効果音ラボ</p>
+  </details>
 </div></footer>
 
 <script>
@@ -61,10 +70,17 @@ window.MS_DEFAULTS = {
       { img: "negiuo", scale: 0.4, ax: "C", x: -40, y: 300 },
       { img: "broccoli", scale: 0.28, ax: "C", x: -600, y: 540 },
       { img: "wordshot", scale: 0.5, ax: "C", x: 500, y: 560 },
+      { el: "peel", img: "cover_wide", scale: 0.98, fit: 1.02, interact: "drag", ax: "C", x: 0, y: -8 },
+      { el: "peel", img: "mk_exq", scale: 0.45, interact: "drag", ax: "R", x: -26, y: -34 },
+      { el: "peel", img: "cat", scale: 0.26, interact: "drag", ax: "L", x: -30, y: 60 },
     ],
     narrow: [
-      { img: "cat_full", scale: 0.17, ax: "R", x: 6, y: 64 },
-      { img: "negiuo", scale: 0.26, ax: "R", x: 10, y: 360 },
+      { el: "video", img: "cat", scale: 0.17, ax: "R", x: -10, y: -40 },
+      { el: "video", img: "negiuo", scale: 0.22, ax: "L", x: -14, y: 150 },
+      { el: "card-work", img: "mk_exq", scale: 0.3, ax: "R", x: -8, y: -18 },
+      { el: "card-tech", img: "broccoli", scale: 0.13, ax: "R", x: 10, y: 14 },
+      { el: "peel", img: "cover_tall", scale: 0.6, fit: 1.02, interact: "drag", ax: "C", x: 0, y: -2 },
+      { el: "peel", img: "mk_exq", scale: 0.36, interact: "drag", ax: "R", x: -10, y: -24 },
     ],
   },
   memos: {
@@ -73,6 +89,8 @@ window.MS_DEFAULTS = {
   },
 };
 </script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/boot.js"></script>
 <script src="../assets/js/play.js"></script>
 </body>
 </html>

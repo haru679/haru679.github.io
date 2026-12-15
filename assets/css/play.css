@@ -1,16 +1,21 @@
 /* 遊びの層：ページの上に重ねる透明な層と、基盤のUI（ランチャーなど）
    基盤のUIは本物と同じく、灰を基調に、色は見分けるためだけに使う
    （青＝選んでいる、緑＝動いている） */
-#ms-layer { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 50; }
+#ms-layer { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 50; overflow: hidden; }
 #ms-layer.hidden, #ms-overlay.hidden { display: none; }
-.ms-st { position: absolute; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; touch-action: auto;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
-.ms-st.t-none { pointer-events: none; }
-.ms-st.t-click { pointer-events: auto; }
+.ms-st { position: absolute; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.ms-st img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .35)); }
 .ms-st.t-drag { pointer-events: auto; cursor: grab; touch-action: none; }
 #ms-layer.edit .ms-st { pointer-events: auto; cursor: move; touch-action: none; }
-.ms-st.sel { outline: 2px solid #3b8cff; outline-offset: 4px; }
 .ms-st.grab { cursor: grabbing; }
+/* 動かせる物の印。見ただけで、どれが動くか分かるように */
+.ms-grip { position: absolute; left: -6px; top: -6px; width: 22px; height: 22px; border-radius: 50%; background: #f2a03d; color: #1b2633;
+  font-size: 13px; line-height: 22px; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); display: none; pointer-events: none; }
+.ms-st.t-drag .ms-grip { display: block; }
+.ms-st.sel { outline: 2px solid #3b8cff; outline-offset: 4px; }
+.ms-del { position: absolute; right: -12px; top: -12px; width: 26px; height: 26px; border-radius: 50%; border: 1px solid #9a9da2;
+  background: #6d7075; color: #f2f2f2; font-size: 15px; line-height: 1; cursor: pointer; display: none; padding: 0; }
+.ms-st.sel .ms-del { display: block; }
 .ms-hole { position: absolute; width: 96px; height: 96px; background: url(../img/bullet_holes.png) 0 0 / 384px 192px; pointer-events: none; }
 
 .ms-memo { position: absolute; width: 210px; pointer-events: auto; background: #fff3a3; color: #333; border-radius: 3px;
@@ -53,7 +58,18 @@
 #ms-launcher .btns { display: flex; gap: 6px; }
 
 #ms-panel { right: 24px; top: 84px; width: 340px; }
-#ms-panel .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 10px 12px; }
+#ms-panel .scroll { max-height: min(56vh, 520px); overflow-y: auto; }
+#ms-panel .gh { padding: 8px 12px 0; color: #d0d2d5; font-size: 12px; }
+#ms-panel .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 6px 12px 8px; }
+#ms-panel .list { padding: 6px 8px 10px; display: grid; gap: 2px; }
+#ms-panel .li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+#ms-panel .li:hover { background: #64676c; }
+#ms-panel .li.on { background: #3b6fb8; }
+#ms-panel .li.drag { opacity: .6; }
+#ms-panel .li .g { cursor: grab; touch-action: none; padding: 0 4px; color: #d0d2d5; font-size: 16px; }
+#ms-panel .li .nm { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; overflow: hidden; white-space: nowrap; }
+#ms-panel .li .nm img { width: 24px; height: 24px; object-fit: contain; }
+.ms-btn.sm { padding: 0 8px; font-size: 12px; }
 #ms-panel .grid button { aspect-ratio: 1; background: #5c5f64; border: 1px solid #85888d; border-radius: 6px; padding: 4px; cursor: grab;
   touch-action: none; display: flex; align-items: center; justify-content: center; }
 #ms-panel .grid button:hover { background: #55585d; }
@@ -69,10 +85,15 @@
 #ms-panel .seg .ms-btn:last-child { border-radius: 0 4px 4px 0; }
 #ms-panel .none { color: #d0d2d5; font-size: 12px; }
 #ms-panel .ms-btn:disabled { opacity: .45; cursor: default; }
+.ms-btn:disabled { opacity: .45; cursor: default; }
+.ms-btn.warn { background: #b8553b; border-color: #d98a73; }
+.ms-state { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px 8px 14px; border-top: 1px solid #85888d; font-size: 12px; color: #d0d2d5; }
+.ms-state b { font-weight: 500; color: #f2f2f2; }
+.ms-state b.chg { color: #f2a03d; }
 
-#ms-corner { right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 50%; background: #6d7075; border: 1px solid #9a9da2;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .4); overflow: hidden; cursor: pointer; padding: 0; }
-#ms-corner img { width: 44px; margin-top: 8px; pointer-events: none; }
+#ms-corner { right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 14px; background: #6d7075; border: 1px solid #9a9da2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4); overflow: hidden; cursor: pointer; padding: 0; display: flex; }
+#ms-corner img { width: 40px; height: 40px; display: block; margin: auto; pointer-events: none; }
 #ms-corner:hover { background: #64676c; }
 
 #ms-toast { left: 50%; bottom: 24px; transform: translateX(-50%); background: #6d7075; border: 1px solid #9a9da2; border-radius: 8px;
@@ -81,8 +102,15 @@
 
 @media (max-width: 760px) {
   #ms-launcher, #ms-panel { right: 8px; left: 8px; width: auto; top: auto; bottom: 84px; }
-  #ms-panel .grid { grid-template-columns: repeat(6, 1fr); }
+  #ms-panel .scroll { max-height: 42vh; }
+  .ms-btn.sm { padding: 3px 10px; font-size: 13px; }
   #ms-toast { bottom: 84px; }
   #ms-launcher .row { padding: 9px 12px; }
   .ms-btn { padding: 5px 12px; font-size: 14px; }
 }
+
+/* 起動演出 */
+#ms-boot { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 200; cursor: pointer; touch-action: none; }
+#ms-boot-hint { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 201; pointer-events: none;
+  color: rgba(255, 255, 255, .85); font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); transition: opacity .3s; }
+#ms-boot-hint.out { opacity: 0; }

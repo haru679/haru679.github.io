@@ -18,20 +18,20 @@
 <main>
 <section class="page-hero"><div class="wrap">
   <div class="tag">作品</div>
-  <h1>使い慣れたデスクトップを、<br>もう一度、遊び場に</h1>
-  <p>ルールと仕組みを形にする作品を考えた時、自分のPCを好きなように整える楽しさが、ゲームでビルドを考える楽しさに似ていると気づいた。使い慣れるうちに薄れていく、その楽しさの場所を作りたかった。</p>
+  <h1>自分好みのデスクトップ環境を、<br>ゲーム感覚で組み立てたい</h1>
+  <p>デスクトップ環境を自分好みに整える楽しさは、ゲームでビルドを考える楽しさに似ている。自分の好きを持ち込んで、組み合わせていくような、新しい遊び場を作りたかった。</p>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <table class="spec">
-    <tr><th>コンセプト</th><td>デスクトップを、遊び場に変える</td></tr>
+  <table class="spec" id="spec">
+    <tr><th>コンセプト</th><td>デスクトップを遊び場に変える</td></tr>
     <tr><th>与えたい体験</th><td>自分の「好き」を持ち込む</td></tr>
     <tr><th>ジャンル</th><td>デスクトップ常駐型プラットフォーム</td></tr>
-    <tr><th>使用技術</th><td>C++20 / Win32 / DirectX 11 / DirectComposition</td></tr>
-    <tr><th>規模</th><td>自作のプラグイン7本</td></tr>
-    <tr><th>制作</th><td>1人・2026年7月中旬〜制作中</td></tr>
+    <tr><th>プラットフォーム</th><td>PC（Windows 10 / 11）</td></tr>
+    <tr><th>使用技術</th><td>C++20 / DirectX 11 / DirectComposition / Win32</td></tr>
+    <tr><th>規模</th><td>自作のプラグイン7本、ほかの人が作った遊び3本</td></tr>
+    <tr><th>制作</th><td>1人・約3か月半（2026年7月〜11月）、現在もアップデート中</td></tr>
   </table>
-  <div class="video" id="video" style="margin-top:32px" data-youtube="">プレイ動画は準備中</div>
 </div></section>
 
 <section class="sec read"><div class="wrap">
@@ -46,11 +46,11 @@
     <div class="stack">
       <div class="plug"><b>プラグイン ― 遊び方</b><span>ゲーム・飾り・ミニゲームなど、遊びの中身だけを持つ</span></div>
       <div class="arrow">▼ 頼む　▲ 呼ばれる</div>
-      <div class="base"><b>基盤 ― 遊び場とルール</b><span>窓・クリック・時間・キーをまとめて持つ</span></div>
+      <div class="base"><b>基盤 ― 遊び場とルール</b><span>ウィンドウ・クリック・時間・キー・設定をまとめて持つ</span></div>
     </div>
     <div>
-      <h3 style="margin:0 0 8px">全部を自分で用意しない</h3>
-      <p style="margin:0">全部を作り手が用意するには、大きな規模が要る。それに、自分の好きと使う人の好きは、同じとは限らない。だから、ルールは基盤、遊びはプラグインに。遊ぶ人が好きを足していける。集まった遊びの中から、自分の好きが見つかる。</p>
+      <h3 style="margin:0 0 8px">常駐する本体に、遊びを差して使う</h3>
+      <p style="margin:0">常駐するアプリは、1つで1つの役目が多い。MemeStickerは、本体1つの上に遊びを差し替えて乗せ、まとめて管理する。同じ処理は本体に1つで無駄が減り、キーの取り合いも1か所で防げる。遊びは中身だけを持てばいい。</p>
     </div>
   </div>
   <div class="band">自分が作るのは、遊び場のルール（基盤）。遊びは誰でも足せる</div>
@@ -70,7 +70,7 @@
         <img src="../assets/img/sc_shield.jpg" alt="シールドの画面">
       </div>
       <div class="play"><div class="t"><span class="k">ツール</span><b>ステッカー</b><p>画面を、好きな物で飾る。ランチャーから試せます。</p></div></div>
-      <div class="play"><div class="t"><span class="k">遊び</span><b>スナイパー</b><p>思い立ったら、画面を撃つ。ランチャーから試せます。</p></div></div>
+      <div class="play"><div class="t"><span class="k">遊び</span><b>スナイパー</b><p>画面を使って、くすっとできる小ネタ。ランチャーから試せます。</p></div></div>
     </div>
   </div>
   <div class="play" style="margin-top:18px"><div class="t">
@@ -81,35 +81,35 @@
       <img src="../assets/img/sc_crack.jpg" alt="Crack&amp;Collectの画面">
     </div>
   </div></div>
-  <div class="band">見本にするため。同じ条件で作り、ルールの穴を見つけて埋めるため</div>
+  <div class="band">自分以外の人が作っても動くかを確かめ、作り方の足りない所を見つけて直すため</div>
 </div></section>
 
 <section class="sec read"><div class="wrap">
-  <div class="label">守ったこと</div>
-  <h2>一番大事にしたのは、<em>閉じられないこと</em></h2>
+  <div class="label">作品の決まり</div>
+  <h2>常駐する物は、<em>閉じられたら終わり</em></h2>
   <div class="three">
     <div class="box"><b><span class="num">1</span>邪魔しない</b><p>絵がある所のクリックだけ受け取り、他は下のアプリへ通す。何もしていない間は眠り、重くならない。</p></div>
-    <div class="box"><b><span class="num">2</span>壊れない</b><p>誰が遊びを足しても、古い遊びも基盤も壊れない。決まりを破る遊びがあっても、基盤は止まらない。</p></div>
-    <div class="box"><b><span class="num">3</span>置いておきたくなる</b><p>自分の好きな遊びがあるから、付けておきたくなる。キー1つで呼べて、更新や引き継ぎもアプリの中で済む。</p></div>
+    <div class="box"><b><span class="num">2</span>壊れない</b><p>遊びを足しても、更新しても動き続ける。SDK 1.0以降に作ったプラグインは、新しい本体でもそのまま動く。</p></div>
+    <div class="box"><b><span class="num">3</span>出して、直す</b><p>人に渡し、使う人の声で直し続ける。</p></div>
   </div>
-  <div class="band">閉じる理由をなくし、置いておく理由を作る</div>
+  <div class="band">閉じられないための、3つの手段</div>
 </div></section>
 
 <section class="sec"><div class="wrap">
   <div class="label">出して直した</div>
   <h2>人に渡して、気付いて、直す</h2>
   <div class="three">
-    <div class="box"><b><span class="num">1</span>友人に配る</b><p>更新や引き継ぎが手作業で大変 → アプリの中で完結させた</p></div>
-    <div class="box"><b><span class="num">2</span>他の人が遊びを作る</b><p>開発キットで3本。隙間時間にやり込む人も出た</p></div>
-    <div class="box"><b><span class="num">3</span>審査会の指摘</b><p>自分の手でmainとアプリを分け、説明できるようにした</p></div>
+    <div class="box"><b><span class="num">1</span>zipを選ぶだけで追加・更新</b><p>新しい版を渡すたび、手でファイルを入れ替えていた</p></div>
+    <div class="box"><b><span class="num">2</span>1つのzipで引き継ぐ</b><p>PCを替えると、設定と保存データを手で運んでいた</p></div>
+    <div class="box"><b><span class="num">3</span>作るためのキットと、作者向けの規約</b><p>ほかの人が作るには、作り方と決まりが必要だった</p></div>
   </div>
-  <div class="band">作って、渡して、声を受けて直し続ける</div>
+  <div class="band">結果：ほかの人が作った遊び3本が、同じやり方で入り、動いた</div>
   <div class="next"><a href="./">← MemeSticker</a><a href="tech.html">技術：なぜそう作ったか →</a></div>
 </div></section>
 </main>
 
 <footer class="site-footer"><div class="wrap">
-  <span>© 2026 前田陽輝</span>
+  <span>© 2026 haru679</span>
   <details><summary>クレジット</summary>
     <p>サイトの作成に生成AI（Claude）を利用しています。</p>
     <p>効果音：効果音ラボ</p>
@@ -124,7 +124,7 @@ window.MS_DEFAULTS = {
       { img: "cat", scale: 0.3, ax: "C", x: -620, y: 760 },
     ],
     narrow: [
-      { el: "video", img: "negiuo", scale: 0.22, ax: "R", x: -12, y: -26 },
+      { el: "spec", img: "negiuo", scale: 0.22, ax: "R", x: -12, y: -26 },
     ],
   },
 };

@@ -77,6 +77,8 @@ html { scroll-padding-top: 80px; }
 .hero h1 em, h2 em { font-style: normal; color: var(--orange); }
 .hero .exp { font-size: 22px; font-weight: 700; margin: 0 0 12px; }
 .hero p { font-size: 18px; color: var(--sub); max-width: 640px; margin: 0 0 26px; }
+.hero-video { padding: 28px 0 8px; }
+.hero-video .tag { display: block; margin-bottom: 12px; }
 .page-hero { padding: 48px 0 24px; }
 .page-hero .tag, .label { display: inline-flex; align-items: center; gap: 8px; color: var(--orange); font-size: 16px; font-weight: 700; letter-spacing: .06em; }
 .page-hero .tag::before, .label::before { content: ""; width: 4px; height: 1.1em; border-radius: 2px; background: currentColor; }
@@ -105,6 +107,7 @@ body.touch .only-mouse { display: none; }
 .video { aspect-ratio: 16 / 9; border-radius: 10px; background: var(--navy-2); border: 1px solid var(--navy-line);
   display: flex; align-items: center; justify-content: center; color: var(--sub); overflow: hidden; }
 .video iframe { width: 100%; height: 100%; border: 0; }
+.video video { width: 100%; height: 100%; display: block; background: #000; object-fit: contain; }
 
 /* カード */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin: 32px 0 64px; }
@@ -201,6 +204,7 @@ table.spec th { width: 8.5em; color: var(--orange); font-weight: 700; }
 .next { display: flex; justify-content: space-between; gap: 16px; padding: 40px 0 56px; flex-wrap: wrap; }
 .next a { text-decoration: none; padding: 12px 20px; border-radius: 8px; border: 1px solid var(--orange); }
 .next a:hover { background: var(--navy-2); }
+.read .next a:hover { background: var(--orange); color: var(--navy); }
 
 /* 作者のページの見出しの下の文 */
 .lead2 { color: var(--sub); margin: 0 0 4px; max-width: 520px; }
